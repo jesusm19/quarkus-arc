@@ -1,72 +1,59 @@
-# Quarkus Best Practices
+# quarkus-arc
 
-Skill para crear proyectos de API REST con Quarkus y mantener una arquitectura
-en capas en proyectos existentes. Está pensado para usarse desde un asistente
-de código compatible con skills de `SKILL.md`.
-
-## Cuándo se activa
-
-Usa el skill cuando solicites:
-
-- Crear una API básica con Quarkus.
-- Crear, agregar o modificar un entity, repository, service o controller de
-  Quarkus.
-
-Las instrucciones completas están en
-[`.github/skills/quarkus-best-practices/SKILL.md`](.github/skills/quarkus-best-practices/SKILL.md).
-
-## Qué establece
-
-Para un proyecto nuevo, el skill indica generar desde
-[Quarkus Code](https://code.quarkus.io), después de verificar en la
-[documentación de Quarkus](https://quarkus.io) una versión estable `3.40.1` o
-superior compatible con Java 25. La configuración objetivo es:
-
-- Java 25, Maven y packaging `jar`.
-- `groupId`: `com.jmgr.quarkus`.
-- `artifactId` y nombre del proyecto: nombre del directorio del workspace.
-- Paquete base: `com.jmgr.quarkus.{artifactId}.app`.
-- Configuración mediante `application.properties`.
-- Extensiones base: `quarkus-rest-jackson`, `quarkus-arc`,
-  `quarkus-hibernate-validator` y `quarkus-smallrye-openapi`.
-- Maven Wrapper y Quarkus Dev Mode para live coding, hot reload y Dev UI.
-
-La arquitectura separa `controllers`, `services`, `repositories` y `models`,
-con mappers explícitos en el paquete `mappers`. Los controllers exponen REST,
-validan entradas y delegan a los services. Los DTOs son `record`, se usan en
-request y response, y excluyen contraseñas, secretos y campos de auditoría.
-
-## Persistencia solo bajo demanda
-
-Hibernate ORM, Panache y PostgreSQL **no se agregan por defecto**. Se añaden
-únicamente si se solicita persistencia; por ejemplo: «Agrega Panache con
-PostgreSQL». En ese caso, las extensiones indicadas son
-`quarkus-hibernate-orm-panache` y `quarkus-jdbc-postgresql`.
+Proyecto Maven con Quarkus 3.40.2 (LTS) y Java 25. Incluye REST con Jackson,
+ArC, Bean Validation y OpenAPI.
 
 ## Desarrollo
 
-Cuando se genere una aplicación, el comando predeterminado para iniciarla en
-modo desarrollo es:
+En Windows, inicia el modo de desarrollo con:
 
 ```shell
-./mvnw quarkus:dev
+.\mvnw.cmd quarkus:dev
 ```
 
-En Windows también puede usarse `.\mvnw.cmd quarkus:dev`. Los scripts `mvnw` y
-`mvnw.cmd` se ubican en la raíz del proyecto generado; los archivos de soporte
-del wrapper, dentro de `.mvn/wrapper/`.
+El endpoint de ejemplo responde en `GET http://localhost:8080/hello`:
 
-## Estructura de este repositorio
+```json
+{"message":"Hola desde Quarkus"}
+```
+
+La Dev UI está disponible en `/q/dev-ui/` y Swagger UI en `/q/swagger-ui/`.
+Ejecuta las pruebas con `.\mvnw.cmd test`.
+
+## Estructura de la aplicación
 
 ```text
-AGENTS.md
-README.md
-.github/
-└── skills/
-    └── quarkus-best-practices/
-        └── SKILL.md
+src/main/java/com/jmgr/quarkus/quarkusarc/app/
+├── controllers/
+├── models/
+├── repositories/
+└── services/
 ```
 
-`AGENTS.md` registra el skill disponible y sus reglas de activación para este
-workspace. Este repositorio contiene las instrucciones del skill; no incluye
-una aplicación Quarkus generada.
+El segmento `quarkusarc` normaliza el nombre `quarkus-arc`, ya que los guiones
+no son válidos en identificadores de paquetes Java. No se agrega persistencia
+por defecto.
+
+## Skill Quarkus Best Practices
+
+Este workspace también conserva el skill para crear proyectos de API REST con
+Quarkus y mantener una arquitectura en capas. Está pensado para usarse desde un
+asistente de código compatible con skills de `SKILL.md`.
+
+Usa el skill cuando solicites crear una API básica o crear, agregar o modificar
+un entity, repository, service o controller de Quarkus. Las instrucciones
+completas están en
+[`.github/skills/quarkus-best-practices/SKILL.md`](.github/skills/quarkus-best-practices/SKILL.md).
+
+La aplicación se generó desde [Quarkus Code](https://code.quarkus.io) con
+Quarkus 3.40.2 LTS, Java 25, Maven, `groupId` `com.jmgr.quarkus` y `artifactId`
+`quarkus-arc`. Usa las extensiones `quarkus-rest-jackson`, `quarkus-arc`,
+`quarkus-hibernate-validator` y `quarkus-smallrye-openapi`.
+
+La arquitectura separa `controllers`, `services`, `repositories` y `models`,
+con mappers explícitos en el paquete `mappers` cuando son necesarios. Los
+controllers exponen REST, validan entradas y delegan a los services. Los DTOs
+son `record` y excluyen contraseñas, secretos y campos de auditoría.
+
+Hibernate ORM, Panache y PostgreSQL no se agregan por defecto; se añaden
+únicamente si se solicita persistencia.
